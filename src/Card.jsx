@@ -1,17 +1,25 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Card (){
 
-    const [darkmode, setDarkmode] = useState(false);
+    const [darkmode, setDarkmode] = useState(() => {
+        const savedMode = localStorage.getItem('darkmode');
+        return savedMode === 'true';
+    });
 
     const toggletheme = () => setDarkmode(!darkmode);
 
+    useEffect(() => {
+        
+        localStorage.setItem('darkmode', darkmode);
+
+    }, [darkmode]);
 
     return (
-        <div className="max-w-sm mx-auto p-6 bg-white shadow-md rounded-lg">
+        <div className={`max-w-sm mx-auto p-6 shadow-md rounded-lg ${darkmode ? 'bg-gray-800 text-white' : 'bg-white text-gray-800'}`}>
             <img src="https://i.pravatar.cc/150?img=3" alt="avatar" className="rounded-full w-32 h-32 mx-auto"/>
-            <h2 className="mt-4 text-2xl font-semibold text-gray-800 text-center"> JUAN CUBIDES </h2>
-            <p className="mt-2 text-gray-600 text-center"> Desarrolladora Front End apasionado por el diseño de interfaces</p>
+            <h2 className={`mt-4 text-2xl font-semibold text-center ${darkmode ? 'text-white' : 'text-gray-800'}`}> JUAN CUBIDES </h2>
+            <p className={`mt-2 text-center ${darkmode ? 'text-gray-400' : 'text-gray-600'}`}> Desarrolladora Front End apasionado por el diseño de interfaces</p>
             <button 
                 onClick={toggletheme}
                 className={`mt-4 px-4 py-2 rounded transition duration-300 
