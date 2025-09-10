@@ -1,46 +1,59 @@
-import { useState } from 'react';
-import Card from './Card.jsx'
+import { useState, useEffect} from "react";
+
+import Card from "./components/Card";
+import axios from "axios";
+
 
 export default function App() {
-  const [menuAbierto, setMenuAbierto] = useState(false);
-  return (
-    <div className="min-h-screen bg-gray-100">
-      {/* Barra de navegación */}
-      <nav className="bg-blue-700 px-4 py-2 shadow">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          {/* Logo */}
-          <span className="text-white text-2xl font-bold">TURBOEMPLEO</span>
-          {/* Menú central */}
-          <ul className={`flex-1 flex justify-center space-x-10 
-            ${menuAbierto ? 'block absolute top-10 left-0 w-full bg-blue-700 py-4 z-10' : 'hidden'}
-            md:flex md:static md:w-auto md:bg-transparent md:py-0 md:space-x-10`}>
-            <li><a href="#" className="text-white text-lg hover:text-gray-200 transition block py-2 md:inline md:py-0">Inicio</a></li>
-            <li><a href="#" className="text-white text-lg hover:text-gray-200 transition block py-2 md:inline md:py-0">Vacantes</a></li>
-            <li><a href="#" className="text-white text-lg hover:text-gray-200 transition block py-2 md:inline md:py-0">Contacto</a></li>
-          </ul>
-          {/* Icono menú hamburguesa */}
-          <button
-            className="text-white text-3xl focus:outline-none md:hidden"
-            onClick={() => setMenuAbierto(!menuAbierto)}
-            aria-label="Abrir menú"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="w-8 h-8">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-        </div>      
-      </nav>
-      {/* Contenido principal */}
-      <main className="max-w-4xl mx-auto mt-16 text-center">
-        <h1 className="text-5xl font-bold text-gray-900 mb-6">Bienvenido TurboEmpleo</h1>
-        <p className="text-2xl text-gray-600 mb-12">El mejor lugar para buscar trabajo</p>
-        {/* Puedes agregar aquí tu formulario o el componente Card si lo deseas */}
-        {/* <form>...</form> */}
-        {/* <Card /> */}
-      </main> 
 
-      <Card />
+  const [tarjetas, setTarjetas] = useState([])
+  const [popupData, setPopupData] = useState([])
+
+  
+  useEffect(() => {
+    axios.get('http://localhost:8000/tarjetas')
+      .then(response => {
+        setTarjetas(response.data);
+      })
+
+      .catch(error => {
+        console.error('Error fetching data:', error);
+      });
+
+    }, []);
+
+    console.log(tarjetas);
+
+
+  return (    
+
+    <div className="min-h-screen bg-gray-100 p-8">
+
+      <h1 className="text-2xl font-bold mb-6">Galería de Imágenes</h1>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+         {tarjetas.map(item => (
+          <Card  onClick={() => setPopupData (item)} key={item.id} {...item}  />
+      ))}
+
+      </div>
+
+      {popupData && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-4 ">
+            <button onClick={() => setPopupData(null)} className="mt-4">
+              Cerrar
+            </button>
+            <h2 className="text-xl font-bold mb-2">{popupData.titulo}</h2>
+
+            <img src={popupData.imagen} alt={popupData.titulo} className="w-full h-48 object-cover" />
+            
+            <p className="text-gray-600">{popupData.descripcion}</p>
+          </div>
+        </div>
+      )}
+
     </div>
-    
   )
 }
